@@ -130,7 +130,7 @@ if st.button("Enviar Encuesta", type="primary"):
             URL_HOJA = "https://docs.google.com/spreadsheets/d/12_vLZHpgGmPJ5tXWvxjMQdY4CjLaxQONaLuREBgHAz8/edit"
             
             # Leer datos actuales y asegurar que también sigan el orden
-            df_actual = conn.read(spreadsheet=URL_HOJA)
+            df_actual = conn.read(spreadsheet=URL_HOJA, ttl=0)
             df_actual = df_actual.reindex(columns=columnas_ordenadas, fill_value="")
             
             # Concatenar
