@@ -94,24 +94,53 @@ if st.button("Enviar Encuesta", type="primary"):
     if not empresa or not nombre or not cargo or not comites_seleccionados:
         st.error("⚠️ Por favor complete todos los datos obligatorios.")
     else:
+        # 1. ORDEN EXACTO SEGÚN TU HOJA DE CÁLCULO
+        columnas_ordenadas = [
+            "Empresa", 
+            "Nombre", 
+            "Cargo", 
+            "Tributario", 
+            "Laboral y Relaciones Humanas", 
+            "NIIF", 
+            "Comercio Exterior", 
+            "Sostenibilidad", 
+            "Propiedad Intelectual", 
+            "Asuntos Corporativos", 
+            "Comentario", 
+            "Gestión de Riesgos"
+        ]
+        
+        # 2. Mapeo de datos actuales
         datos = {
-            "Empresa": empresa, "Nombre": nombre, "Cargo": cargo, "Comentario": comentario
+            "Empresa": empresa, 
+            "Nombre": nombre, 
+            "Cargo": cargo, 
+            "Comentario": comentario
         }
+        
+        # 3. Llenar los comités (asegurando que todos existan en el diccionario)
         for c in comites_data:
             datos[c] = respuestas_temas.get(c, "")
         
+        # 4. Crear DataFrame y FORZAR el orden de las columnas
         df_nuevo = pd.DataFrame([datos])
+        df_nuevo = df_nuevo.reindex(columns=columnas_ordenadas, fill_value="")
         
         try:
-            # Plan de Seguridad: Enlace directo en el código
             URL_HOJA = "https://docs.google.com/spreadsheets/d/12_vLZHpgGmPJ5tXWvxjMQdY4CjLaxQONaLuREBgHAz8/edit"
             
+            # Leer datos actuales y asegurar que también sigan el orden
             df_actual = conn.read(spreadsheet=URL_HOJA)
+            df_actual = df_actual.reindex(columns=columnas_ordenadas, fill_value="")
+            
+            # Concatenar
             df_final = pd.concat([df_actual, df_nuevo], ignore_index=True)
+            
+            # Actualizar Google Sheets
             conn.update(data=df_final, spreadsheet=URL_HOJA)
             
-            st.success("✅ ¡Enviado! Sus respuestas están seguras en la nube.")
+            st.success("✅ ¡Encuesta guardada correctamente en el orden deseado!")
             st.balloons()
             
         except Exception as e:
-            st.error(f"❌ Error de conexión: {e}")
+            st.error(f"❌ Error de sincronización: {e}")
